@@ -44,11 +44,15 @@ export function AppWrapper() {
   }
 
   const handleLoginSuccess = (user: User) => {
+    // Ensure user performance is initialized
+    authService.initializePerformance(user.id)
     setCurrentUser(user)
     setAppState('dashboard')
   }
 
   const handleSignupSuccess = (user: User) => {
+    // Initialize empty performance for new user
+    authService.initializePerformance(user.id)
     setCurrentUser(user)
     setAppState('dashboard')
   }

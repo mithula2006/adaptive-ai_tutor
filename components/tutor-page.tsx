@@ -13,6 +13,7 @@ import { SessionSummary } from './session-summary'
 import RLTutorAgent, { StudentState, Interaction, detectEmotion, assessKnowledgeLevel } from '@/lib/rl-engine'
 import TutoringSessionManager from '@/lib/session-manager'
 import { getRandomQuestion, suggestNextDifficulty } from '@/lib/question-bank'
+import { authService } from '@/lib/auth'
 import type { Question, DifficultyLevel } from '@/lib/question-bank'
 
 export type DemoMode = 'normal' | 'struggling' | 'bored'
@@ -133,6 +134,20 @@ export function TutorPage() {
 
       // Record interaction
       const { updatedState, updatedMetrics } = sessionManager.recordInteraction(sessionId, interaction, 1)
+
+      // Record to user's performance tracking
+      const currentUser = authService.getCurrentUser()
+      if (currentUser && state.currentQuestion) {
+        authService.recordAttempt({
+          userId: currentUser.id,
+          questionId: state.currentQuestion.id,
+          topicId: state.currentQuestion.topic,
+          correct: simulatedCorrect,
+          responseTime: simulatedResponseTime,
+          timestamp: new Date(),
+          difficulty: state.currentQuestion.difficulty,
+        })
+      }
 
       // Update RL with reasoning
       const reasoningMap: Record<string, string> = {

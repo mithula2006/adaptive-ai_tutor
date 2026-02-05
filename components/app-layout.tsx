@@ -136,7 +136,7 @@ export function AppLayout({
           <nav className="flex-1 overflow-y-auto p-3 space-y-2">
             {navItems.map((item) => {
               const Icon = item.icon
-              const isActive = activePage === (item.id as typeof activePage)
+              const isActive = activePage === item.id
               return (
                 <button
                   key={item.id}

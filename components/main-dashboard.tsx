@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -16,7 +16,7 @@ import { StudyTools } from './study-tools'
 import { UserPerformanceAnalytics } from './user-performance-analytics'
 import { PerformanceReport } from './performance-report'
 import { Flame, BookOpen, Zap, TrendingUp, Clock, AlertCircle, LogOut } from 'lucide-react'
-import { type User } from '@/lib/auth'
+import { type User, authService } from '@/lib/auth'
 
 interface MainDashboardProps {
   user?: User
@@ -28,16 +28,56 @@ export function MainDashboard({ user, onLogout }: MainDashboardProps) {
     'dashboard' | 'learn' | 'library' | 'tools' | 'analytics' | 'leaderboard' | 'achievements' | 'settings'
   >('dashboard')
 
-  const leaderboardEntries = [
-    { rank: 1, name: 'Alex Chen', score: 5280, streak: 28, level: 'Expert', avatar: '👨‍💼' },
-    { rank: 2, name: 'Maria Garcia', score: 4950, streak: 25, level: 'Advanced', avatar: '👩‍💼' },
-    { rank: 3, name: 'James Wilson', score: 4620, streak: 21, level: 'Advanced', avatar: '👨‍🎓' },
-    { rank: 4, name: 'Sophie Brown', score: 4300, streak: 18, level: 'Intermediate', avatar: '👩‍🎓' },
-    { rank: 5, name: 'David Lee', score: 4100, streak: 15, level: 'Intermediate', avatar: '👨‍🏫' },
-    { rank: 6, name: 'Emma Davis', score: 3850, streak: 12, level: 'Intermediate', avatar: '👩‍🏫' },
-    { rank: 7, name: 'You', score: 2450, streak: 7, level: 'Intermediate', avatar: '🎯' },
-    { rank: 8, name: 'Lucas Martin', score: 2300, streak: 5, level: 'Beginner', avatar: '📚' },
-  ]
+  // Get real user performance data
+  const userPerformance = useMemo(() => {
+    if (!user) return null
+    return authService.getUserPerformance(user.id)
+  }, [user])
+
+  // Calculate streak (simplified: check if last attempt was today)
+  const streak = useMemo(() => {
+    if (!user) return 0
+    const attempts = authService.getUserAttempts(user.id)
+    if (attempts.length === 0) return 0
+    // Simplified: count consecutive days (for demo, just return number of attempts)
+    return Math.min(attempts.length, 30)
+  }, [user])
+
+  // Calculate accuracy percentage
+  const accuracy = useMemo(() => {
+    if (!userPerformance || userPerformance.totalQuestionsAttempted === 0) return 0
+    return Math.round((userPerformance.correctAnswers / userPerformance.totalQuestionsAttempted) * 100)
+  }, [userPerformance])
+
+  // Get real stats
+  const stats = useMemo(() => ({
+    streak: streak,
+    sessionsCompleted: userPerformance?.sessionCount || 0,
+    totalXP: (userPerformance?.correctAnswers || 0) * 100,
+    accuracy: accuracy,
+    totalAttempts: userPerformance?.totalQuestionsAttempted || 0,
+  }), [userPerformance, streak, accuracy])
+
+  // Leaderboard with real data
+  const leaderboardEntries = useMemo(() => {
+    const allPerf = authService.getAllUsersPerformance()
+    const sorted = allPerf
+      .map((perf) => ({
+        rank: 0,
+        name: 'User',
+        score: perf.correctAnswers * 100 + perf.totalQuestionsAttempted * 10,
+        streak: perf.sessionCount,
+        level: perf.totalQuestionsAttempted === 0 ? 'Beginner' : 
+               (perf.correctAnswers / perf.totalQuestionsAttempted) >= 0.8 ? 'Advanced' :
+               (perf.correctAnswers / perf.totalQuestionsAttempted) >= 0.6 ? 'Intermediate' : 'Beginner',
+        avatar: '👤',
+      }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 8)
+      .map((entry, index) => ({ ...entry, rank: index + 1 }))
+    
+    return sorted
+  }, [])
 
   // Render page content based on active page
   const renderPageContent = () => {
@@ -101,8 +141,12 @@ export function MainDashboard({ user, onLogout }: MainDashboardProps) {
           <div className="space-y-8">
             {/* Welcome Section */}
             <div>
-              <h1 className="text-4xl font-bold text-foreground mb-2">Welcome back, Student!</h1>
-              <p className="text-lg text-muted-foreground">Continue your learning journey with adaptive AI tutoring</p>
+              <h1 className="text-4xl font-bold text-foreground mb-2">Welcome back, {user?.name || 'Student'}!</h1>
+              <p className="text-lg text-muted-foreground">
+                {stats.totalAttempts === 0 
+                  ? 'Start your learning journey with adaptive AI tutoring' 
+                  : 'Continue your learning journey with adaptive AI tutoring'}
+              </p>
             </div>
 
             {/* Quick Stats */}
@@ -112,7 +156,7 @@ export function MainDashboard({ user, onLogout }: MainDashboardProps) {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm text-muted-foreground">Learning Streak</p>
-                      <p className="text-3xl font-bold text-green-600 mt-2">7 days</p>
+                      <p className="text-3xl font-bold text-green-600 mt-2">{stats.streak}</p>
                     </div>
                     <Flame className="w-8 h-8 text-green-500 opacity-50" />
                   </div>
@@ -123,8 +167,8 @@ export function MainDashboard({ user, onLogout }: MainDashboardProps) {
                 <CardContent className="pt-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-muted-foreground">Today's Sessions</p>
-                      <p className="text-3xl font-bold text-blue-600 mt-2">2 / 3</p>
+                      <p className="text-sm text-muted-foreground">Questions Attempted</p>
+                      <p className="text-3xl font-bold text-blue-600 mt-2">{stats.totalAttempts}</p>
                     </div>
                     <BookOpen className="w-8 h-8 text-blue-500 opacity-50" />
                   </div>
@@ -135,8 +179,8 @@ export function MainDashboard({ user, onLogout }: MainDashboardProps) {
                 <CardContent className="pt-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-muted-foreground">This Week's XP</p>
-                      <p className="text-3xl font-bold text-purple-600 mt-2">2,450</p>
+                      <p className="text-sm text-muted-foreground">Total XP Earned</p>
+                      <p className="text-3xl font-bold text-purple-600 mt-2">{stats.totalXP}</p>
                     </div>
                     <Zap className="w-8 h-8 text-purple-500 opacity-50" />
                   </div>
@@ -148,7 +192,7 @@ export function MainDashboard({ user, onLogout }: MainDashboardProps) {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm text-muted-foreground">Accuracy</p>
-                      <p className="text-3xl font-bold text-orange-600 mt-2">82%</p>
+                      <p className="text-3xl font-bold text-orange-600 mt-2">{stats.accuracy}%</p>
                     </div>
                     <TrendingUp className="w-8 h-8 text-orange-500 opacity-50" />
                   </div>
@@ -162,13 +206,13 @@ export function MainDashboard({ user, onLogout }: MainDashboardProps) {
               <div className="lg:col-span-2 space-y-6">
                 {/* User Profile */}
                 <UserProfile
-                  name="Student"
-                  email="student@neurotutor.com"
-                  level="Intermediate"
-                  proficiency={65}
-                  streak={7}
-                  totalXP={2450}
-                  sessionsCompleted={23}
+                  name={user?.name || 'Student'}
+                  email={user?.email || 'student@neurotutor.com'}
+                  level={accuracy >= 80 ? 'Advanced' : accuracy >= 60 ? 'Intermediate' : 'Beginner'}
+                  proficiency={accuracy}
+                  streak={stats.streak}
+                  totalXP={stats.totalXP}
+                  sessionsCompleted={stats.sessionsCompleted}
                 />
 
                 {/* Recommended Next Steps */}
