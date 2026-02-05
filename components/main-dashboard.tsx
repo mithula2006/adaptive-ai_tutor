@@ -13,9 +13,17 @@ import { ChallengeModes } from './challenge-modes'
 import { TutorPage } from './tutor-page'
 import { ContentLibrary } from './content-library'
 import { StudyTools } from './study-tools'
-import { Flame, BookOpen, Zap, TrendingUp, Clock, AlertCircle } from 'lucide-react'
+import { UserPerformanceAnalytics } from './user-performance-analytics'
+import { PerformanceReport } from './performance-report'
+import { Flame, BookOpen, Zap, TrendingUp, Clock, AlertCircle, LogOut } from 'lucide-react'
+import { type User } from '@/lib/auth'
 
-export function MainDashboard() {
+interface MainDashboardProps {
+  user?: User
+  onLogout?: () => void
+}
+
+export function MainDashboard({ user, onLogout }: MainDashboardProps) {
   const [activePage, setActivePage] = useState<
     'dashboard' | 'learn' | 'library' | 'tools' | 'analytics' | 'leaderboard' | 'achievements' | 'settings'
   >('dashboard')
@@ -41,7 +49,16 @@ export function MainDashboard() {
       case 'tools':
         return <StudyTools />
       case 'analytics':
-        return <AdvancedAnalytics timeRange="week" />
+        return user ? (
+          <div className="space-y-6">
+            <div>
+              <h1 className="text-3xl font-bold text-foreground mb-2">Your Analytics</h1>
+              <p className="text-muted-foreground">Real-time performance metrics based on your learning activity</p>
+            </div>
+            <UserPerformanceAnalytics userId={user.id} />
+            <PerformanceReport user={user} />
+          </div>
+        ) : null
       case 'leaderboard':
         return (
           <div className="space-y-6">
@@ -313,7 +330,13 @@ export function MainDashboard() {
   }
 
   return (
-    <AppLayout activePage={activePage} userName="Student" userLevel="Intermediate" onNavigate={setActivePage}>
+    <AppLayout 
+      activePage={activePage} 
+      userName={user?.name || 'Student'} 
+      userLevel="Intermediate" 
+      onNavigate={setActivePage}
+      onLogout={onLogout}
+    >
       {renderPageContent()}
     </AppLayout>
   )

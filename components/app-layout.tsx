@@ -27,6 +27,7 @@ interface AppLayoutProps {
   userName?: string
   userLevel?: string
   onNavigate?: (page: string) => void
+  onLogout?: () => void
 }
 
 export function AppLayout({
@@ -35,6 +36,7 @@ export function AppLayout({
   userName = 'Student',
   userLevel = 'Intermediate',
   onNavigate,
+  onLogout,
 }: AppLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
@@ -154,7 +156,11 @@ export function AppLayout({
 
           {/* Footer */}
           <div className="p-4 border-t border-border space-y-2">
-            <Button variant="outline" className="w-full justify-start bg-transparent">
+            <Button 
+              variant="outline" 
+              className="w-full justify-start bg-transparent"
+              onClick={onLogout}
+            >
               <LogOut className="w-4 h-4 mr-2" />
               Logout
             </Button>

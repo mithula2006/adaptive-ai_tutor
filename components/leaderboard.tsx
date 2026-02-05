@@ -1,8 +1,10 @@
 'use client'
 
+import { useMemo } from 'react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Trophy, Medal, Flame } from 'lucide-react'
+import { authService, type UserPerformance } from '@/lib/auth'
 
 interface LeaderboardEntry {
   rank: number
@@ -14,11 +16,40 @@ interface LeaderboardEntry {
 }
 
 interface LeaderboardProps {
-  entries: LeaderboardEntry[]
+  entries?: LeaderboardEntry[]
   currentUserRank?: number
+  useRealData?: boolean
 }
 
-export function Leaderboard({ entries, currentUserRank }: LeaderboardProps) {
+export function Leaderboard({ entries: providedEntries, currentUserRank, useRealData = true }: LeaderboardProps) {
+  const entries = useMemo(() => {
+    if (!useRealData || providedEntries) {
+      return providedEntries || []
+    }
+
+    // Get real data from auth service
+    const allPerf = authService.getAllUsersPerformance()
+    const sorted = allPerf
+      .sort((a, b) => b.correctAnswers - a.correctAnswers)
+      .slice(0, 10)
+      .map((perf, index) => {
+        const accuracy = perf.totalQuestionsAttempted > 0
+          ? (perf.correctAnswers / perf.totalQuestionsAttempted) * 100
+          : 0
+        const skillLevel = accuracy >= 80 ? 'Advanced' : accuracy >= 60 ? 'Intermediate' : 'Beginner'
+        const score = Math.round(perf.correctAnswers * 100 + perf.totalQuestionsAttempted * 10)
+        return {
+          rank: index + 1,
+          name: 'User ' + (index + 1),
+          score,
+          streak: perf.sessionCount,
+          level: skillLevel,
+          avatar: String.fromCodePoint(0x1f600 + (index % 10)),
+        }
+      })
+
+    return sorted
+  }, [providedEntries, useRealData])
   const getMedalIcon = (rank: number) => {
     if (rank === 1) return <Trophy className="w-5 h-5 text-amber-500" />
     if (rank === 2) return <Medal className="w-5 h-5 text-gray-400" />

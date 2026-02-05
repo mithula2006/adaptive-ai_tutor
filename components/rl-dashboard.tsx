@@ -50,12 +50,17 @@ export function RLDashboard({
   // Safety checks to prevent NaN values
   const safeMetrics = {
     ...metrics,
-    totalAttempts: metrics.totalAttempts ?? 0,
-    correctAnswers: metrics.correctAnswers ?? 0,
-    totalQuestions: metrics.totalQuestions ?? 0,
+    totalAttempts: Number.isFinite(metrics.totalAttempts) ? metrics.totalAttempts : 0,
+    correctAnswers: Number.isFinite(metrics.correctAnswers) ? metrics.correctAnswers : 0,
+    totalQuestions: Number.isFinite(metrics.totalQuestions) ? metrics.totalQuestions : 0,
     avgResponseTime: Number.isFinite(metrics.avgResponseTime) ? Math.round(metrics.avgResponseTime) : 0,
     correctRate: Number.isFinite(metrics.correctRate) ? Math.round(metrics.correctRate * 100) : 0,
   }
+
+  // Ensure reward score is valid
+  const safeRewardScore = Number.isFinite(rewardScore) ? Math.round(rewardScore * 10) / 10 : 0
+  const safeRewardHistory = Array.isArray(rewardHistory) ? rewardHistory.filter(Number.isFinite) : []
+  const safePerformanceHistory = Array.isArray(performanceHistory) ? performanceHistory.filter(Number.isFinite) : []
 
   const knowledgeColor = {
     Low: 'bg-red-100 text-red-800',
@@ -64,14 +69,14 @@ export function RLDashboard({
   }
 
   // Prepare chart data
-  const rewardChartData = rewardHistory.slice(-10).map((reward, index) => ({
+  const rewardChartData = safeRewardHistory.slice(-10).map((reward, index) => ({
     name: `Q${index + 1}`,
-    reward: Math.max(0, reward),
+    reward: Math.max(0, Number.isFinite(reward) ? reward : 0),
   }))
 
-  const performanceChartData = performanceHistory.slice(-10).map((perf, index) => ({
+  const performanceChartData = safePerformanceHistory.slice(-10).map((perf, index) => ({
     name: `Q${index + 1}`,
-    correct: perf > 0 ? 1 : 0,
+    correct: Number.isFinite(perf) && perf > 0 ? 1 : 0,
   }))
 
   return (
@@ -134,7 +139,7 @@ export function RLDashboard({
           </div>
           <div className="p-3 bg-secondary/10 rounded-lg border border-secondary/30">
             <p className="text-sm font-semibold text-secondary mb-1">Reward Score:</p>
-            <p className="text-lg font-bold text-foreground">{rewardScore}</p>
+            <p className="text-lg font-bold text-foreground">{safeRewardScore.toString()}</p>
           </div>
         </CardContent>
       </Card>
