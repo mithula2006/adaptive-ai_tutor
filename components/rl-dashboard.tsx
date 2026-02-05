@@ -47,6 +47,16 @@ export function RLDashboard({
   rewardHistory,
   performanceHistory,
 }: RLDashboardProps) {
+  // Safety checks to prevent NaN values
+  const safeMetrics = {
+    ...metrics,
+    totalAttempts: metrics.totalAttempts ?? 0,
+    correctAnswers: metrics.correctAnswers ?? 0,
+    totalQuestions: metrics.totalQuestions ?? 0,
+    avgResponseTime: Number.isFinite(metrics.avgResponseTime) ? Math.round(metrics.avgResponseTime) : 0,
+    correctRate: Number.isFinite(metrics.correctRate) ? Math.round(metrics.correctRate * 100) : 0,
+  }
+
   const knowledgeColor = {
     Low: 'bg-red-100 text-red-800',
     Medium: 'bg-yellow-100 text-yellow-800',
@@ -107,7 +117,7 @@ export function RLDashboard({
           </div>
           <div className="flex justify-between">
             <span className="text-muted-foreground">Total Attempts:</span>
-            <span className="font-semibold text-foreground">{metrics.totalAttempts}</span>
+            <span className="font-semibold text-foreground">{safeMetrics.totalAttempts}</span>
           </div>
         </CardContent>
       </Card>

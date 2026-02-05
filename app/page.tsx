@@ -1,5 +1,5 @@
-import { TutorPage } from '@/components/tutor-page'
+import { AppWrapper } from '@/components/app-wrapper'
 
 export default function Page() {
-  return <TutorPage />
+  return <AppWrapper />
 }
