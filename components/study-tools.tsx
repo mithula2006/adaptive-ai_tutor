@@ -5,7 +5,7 @@ import React from "react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { BookMarked, Lightbulb, SlashSquare as FlashcardIcon, BarChart3, Users, Clock, Target, Zap, Volume2, FileText } from 'lucide-react'
+import { BookMarked, Lightbulb, SlashSquareIcon as FlashcardIcon, BarChart3, Users, Clock, Target, Zap, Volume2, FileText } from 'lucide-react'
 
 interface StudyTool {
   id: string
@@ -19,6 +19,10 @@ interface StudyTool {
 }
 
 export function StudyTools() {
+  const handleToolClick = (toolId: string) => {
+    console.log(`Clicked tool: ${toolId}`)
+  }
+
   const tools: StudyTool[] = [
     {
       id: 'smart-notes',
@@ -146,7 +150,9 @@ export function StudyTools() {
                 </div>
 
                 {/* Action Button */}
-                <Button className="w-full mt-4">{tool.actionLabel}</Button>
+                <Button className="w-full mt-4" onClick={() => handleToolClick(tool.id)}>
+                  {tool.actionLabel}
+                </Button>
               </CardContent>
             </Card>
           ))}

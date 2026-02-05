@@ -169,7 +169,12 @@ export function MainDashboard() {
                         <p className="font-semibold text-foreground">Complete Geometry Module</p>
                         <p className="text-sm text-muted-foreground mt-1">You're 72% done. Finish this for a badge!</p>
                       </div>
-                      <Button size="sm" variant="outline" className="ml-auto flex-shrink-0 bg-transparent">
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="ml-auto flex-shrink-0 bg-transparent"
+                        onClick={() => setActivePage('learn')}
+                      >
                         Continue
                       </Button>
                     </div>
@@ -180,7 +185,12 @@ export function MainDashboard() {
                         <p className="font-semibold text-foreground">Join Study Group</p>
                         <p className="text-sm text-muted-foreground mt-1">3 friends are studying Calculus now</p>
                       </div>
-                      <Button size="sm" variant="outline" className="ml-auto flex-shrink-0 bg-transparent">
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="ml-auto flex-shrink-0 bg-transparent"
+                        onClick={() => setActivePage('tools')}
+                      >
                         Join
                       </Button>
                     </div>
@@ -191,7 +201,11 @@ export function MainDashboard() {
                         <p className="font-semibold text-foreground">Daily Challenge Available</p>
                         <p className="text-sm text-muted-foreground mt-1">Algebra Advanced - 18h 42m remaining</p>
                       </div>
-                      <Button size="sm" className="ml-auto flex-shrink-0">
+                      <Button 
+                        size="sm" 
+                        className="ml-auto flex-shrink-0"
+                        onClick={() => setActivePage('learn')}
+                      >
                         Start
                       </Button>
                     </div>
@@ -257,21 +271,40 @@ export function MainDashboard() {
 
             {/* Quick Actions */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <Button size="lg" className="h-20 flex-col">
+              <Button 
+                size="lg" 
+                className="h-20 flex-col"
+                onClick={() => setActivePage('learn')}
+              >
                 <BookOpen className="w-5 h-5 mb-2" />
                 Start Learning
               </Button>
-              <Button size="lg" variant="outline" className="h-20 flex-col bg-transparent">
+              <Button 
+                size="lg" 
+                variant="outline" 
+                className="h-20 flex-col bg-transparent"
+                onClick={() => setActivePage('learn')}
+              >
                 <Zap className="w-5 h-5 mb-2" />
                 Daily Challenge
               </Button>
-              <Button size="lg" variant="outline" className="h-20 flex-col bg-transparent">
+              <Button 
+                size="lg" 
+                variant="outline" 
+                className="h-20 flex-col bg-transparent"
+                onClick={() => setActivePage('analytics')}
+              >
                 <TrendingUp className="w-5 h-5 mb-2" />
                 View Analytics
               </Button>
-              <Button size="lg" variant="outline" className="h-20 flex-col bg-transparent">
+              <Button 
+                size="lg" 
+                variant="outline" 
+                className="h-20 flex-col bg-transparent"
+                onClick={() => setActivePage('tools')}
+              >
                 <Clock className="w-5 h-5 mb-2" />
-                My Schedule
+                Study Tools
               </Button>
             </div>
           </div>

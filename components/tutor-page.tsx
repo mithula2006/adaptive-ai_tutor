@@ -56,10 +56,15 @@ export function TutorPage() {
 
   // Initialize session
   useEffect(() => {
-    const session = sessionManager.createSession(sessionId)
-    setStudentState(session.studentState)
-    loadNextQuestion()
-  }, [])
+    try {
+      const session = sessionManager.createSession(sessionId)
+      setStudentState(session.studentState || { knowledgeLevel: 'Medium', emotionState: 'Focused' })
+      loadNextQuestion()
+    } catch (error) {
+      console.error('Failed to initialize session:', error)
+      setState((prev) => ({ ...prev, loading: false }))
+    }
+  }, [sessionId])
 
   // Load next question
   const loadNextQuestion = useCallback(() => {

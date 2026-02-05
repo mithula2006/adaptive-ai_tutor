@@ -21,6 +21,12 @@ interface ChallengeMode {
 }
 
 export function ChallengeModes() {
+  const handleChallengeClick = (challengeId: string, locked: boolean) => {
+    if (!locked) {
+      console.log(`Starting challenge: ${challengeId}`)
+    }
+  }
+
   const challenges: ChallengeMode[] = [
     {
       id: 'speed-round',
@@ -184,6 +190,7 @@ export function ChallengeModes() {
                 className="w-full mt-4"
                 disabled={challenge.locked}
                 variant={challenge.locked ? 'outline' : 'default'}
+                onClick={() => handleChallengeClick(challenge.id, challenge.locked)}
               >
                 {challenge.locked ? 'Unlock' : 'Start Challenge'}
               </Button>
@@ -220,7 +227,10 @@ export function ChallengeModes() {
             </div>
           </div>
 
-          <Button className="w-full mt-6 bg-white text-primary hover:bg-white/90">
+          <Button 
+            className="w-full mt-6 bg-white text-primary hover:bg-white/90"
+            onClick={() => handleChallengeClick('daily-challenge', false)}
+          >
             Start Daily Challenge
           </Button>
         </CardContent>

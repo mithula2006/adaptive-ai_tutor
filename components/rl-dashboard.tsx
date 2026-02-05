@@ -105,19 +105,19 @@ export function RLDashboard({
         <CardContent className="space-y-3 text-sm">
           <div className="flex justify-between">
             <span className="text-muted-foreground">Questions Answered:</span>
-            <span className="font-semibold text-foreground">{metrics.totalQuestions}</span>
+            <span className="font-semibold text-foreground">{safeMetrics.totalQuestions ?? 0}</span>
           </div>
           <div className="flex justify-between">
             <span className="text-muted-foreground">Correct Rate:</span>
-            <span className="font-semibold text-foreground">{(metrics.correctRate * 100).toFixed(1)}%</span>
+            <span className="font-semibold text-foreground">{safeMetrics.correctRate}%</span>
           </div>
           <div className="flex justify-between">
             <span className="text-muted-foreground">Avg Response Time:</span>
-            <span className="font-semibold text-foreground">{metrics.avgResponseTime.toFixed(0)}ms</span>
+            <span className="font-semibold text-foreground">{safeMetrics.avgResponseTime}ms</span>
           </div>
           <div className="flex justify-between">
             <span className="text-muted-foreground">Total Attempts:</span>
-            <span className="font-semibold text-foreground">{safeMetrics.totalAttempts}</span>
+            <span className="font-semibold text-foreground">{safeMetrics.totalAttempts ?? 0}</span>
           </div>
         </CardContent>
       </Card>
