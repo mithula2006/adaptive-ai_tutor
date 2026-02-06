@@ -113,7 +113,7 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
                 Start Learning Today
                 <ArrowRight className="w-5 h-5 ml-2" />
               </Button>
-              <Button size="lg" variant="outline">
+              <Button size="lg" variant="outline" onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })}>
                 Watch Demo
               </Button>
             </div>
@@ -171,7 +171,8 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
       </section>
 
       {/* Features Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8">
+      {/* Features Section */}
+      <section id="features" className="py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold text-foreground mb-4">Powerful Features for Modern Learning</h2>
@@ -224,7 +225,8 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
       </section>
 
       {/* Pricing Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8">
+      {/* Pricing Section */}
+      <section id="pricing" className="py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold text-foreground mb-4">Simple Pricing</h2>
@@ -252,9 +254,8 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
             ].map((plan, index) => (
               <Card
                 key={index}
-                className={`transition-all ${
-                  plan.popular ? 'border-primary shadow-xl md:scale-105' : 'border-border'
-                } bg-gradient-to-br from-card to-card/50`}
+                className={`transition-all ${plan.popular ? 'border-primary shadow-xl md:scale-105' : 'border-border'
+                  } bg-gradient-to-br from-card to-card/50`}
               >
                 <CardContent className="p-8">
                   {plan.popular && (
@@ -276,7 +277,7 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
                       </li>
                     ))}
                   </ul>
-                  <Button className="w-full" variant={plan.popular ? 'default' : 'outline'}>
+                  <Button className="w-full" variant={plan.popular ? 'default' : 'outline'} onClick={onGetStarted}>
                     Get Started
                   </Button>
                 </CardContent>
@@ -291,7 +292,7 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
         <div className="max-w-4xl mx-auto text-center text-white">
           <h2 className="text-4xl font-bold mb-4">Ready to Transform Your Learning?</h2>
           <p className="text-xl mb-8 opacity-90">Join thousands of students already mastering subjects with NeuroTutor</p>
-          <Button size="lg" className="bg-white text-primary hover:bg-white/90">
+          <Button size="lg" className="bg-white text-primary hover:bg-white/90" onClick={onGetStarted}>
             Start Free Today
             <ArrowRight className="w-5 h-5 ml-2" />
           </Button>
@@ -306,12 +307,12 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
               <h4 className="font-semibold text-foreground mb-4">Product</h4>
               <ul className="space-y-2 text-muted-foreground text-sm">
                 <li>
-                  <a href="#" className="hover:text-foreground transition-colors">
+                  <a href="#features" className="hover:text-foreground transition-colors">
                     Features
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="hover:text-foreground transition-colors">
+                  <a href="#pricing" className="hover:text-foreground transition-colors">
                     Pricing
                   </a>
                 </li>

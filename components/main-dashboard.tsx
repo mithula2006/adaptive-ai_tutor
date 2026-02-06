@@ -67,15 +67,15 @@ export function MainDashboard({ user, onLogout }: MainDashboardProps) {
         name: 'User',
         score: perf.correctAnswers * 100 + perf.totalQuestionsAttempted * 10,
         streak: perf.sessionCount,
-        level: perf.totalQuestionsAttempted === 0 ? 'Beginner' : 
-               (perf.correctAnswers / perf.totalQuestionsAttempted) >= 0.8 ? 'Advanced' :
-               (perf.correctAnswers / perf.totalQuestionsAttempted) >= 0.6 ? 'Intermediate' : 'Beginner',
+        level: perf.totalQuestionsAttempted === 0 ? 'Beginner' :
+          (perf.correctAnswers / perf.totalQuestionsAttempted) >= 0.8 ? 'Advanced' :
+            (perf.correctAnswers / perf.totalQuestionsAttempted) >= 0.6 ? 'Intermediate' : 'Beginner',
         avatar: '👤',
       }))
       .sort((a, b) => b.score - a.score)
       .slice(0, 8)
       .map((entry, index) => ({ ...entry, rank: index + 1 }))
-    
+
     return sorted
   }, [])
 
@@ -87,7 +87,7 @@ export function MainDashboard({ user, onLogout }: MainDashboardProps) {
       case 'library':
         return <ContentLibrary />
       case 'tools':
-        return <StudyTools />
+        return <StudyTools onNavigate={(page) => setActivePage(page as any)} />
       case 'analytics':
         return user ? (
           <div className="space-y-6">
@@ -143,8 +143,8 @@ export function MainDashboard({ user, onLogout }: MainDashboardProps) {
             <div>
               <h1 className="text-4xl font-bold text-foreground mb-2">Welcome back, {user?.name || 'Student'}!</h1>
               <p className="text-lg text-muted-foreground">
-                {stats.totalAttempts === 0 
-                  ? 'Start your learning journey with adaptive AI tutoring' 
+                {stats.totalAttempts === 0
+                  ? 'Start your learning journey with adaptive AI tutoring'
                   : 'Continue your learning journey with adaptive AI tutoring'}
               </p>
             </div>
@@ -230,9 +230,9 @@ export function MainDashboard({ user, onLogout }: MainDashboardProps) {
                         <p className="font-semibold text-foreground">Complete Geometry Module</p>
                         <p className="text-sm text-muted-foreground mt-1">You're 72% done. Finish this for a badge!</p>
                       </div>
-                      <Button 
-                        size="sm" 
-                        variant="outline" 
+                      <Button
+                        size="sm"
+                        variant="outline"
                         className="ml-auto flex-shrink-0 bg-transparent"
                         onClick={() => setActivePage('learn')}
                       >
@@ -246,9 +246,9 @@ export function MainDashboard({ user, onLogout }: MainDashboardProps) {
                         <p className="font-semibold text-foreground">Join Study Group</p>
                         <p className="text-sm text-muted-foreground mt-1">3 friends are studying Calculus now</p>
                       </div>
-                      <Button 
-                        size="sm" 
-                        variant="outline" 
+                      <Button
+                        size="sm"
+                        variant="outline"
                         className="ml-auto flex-shrink-0 bg-transparent"
                         onClick={() => setActivePage('tools')}
                       >
@@ -262,8 +262,8 @@ export function MainDashboard({ user, onLogout }: MainDashboardProps) {
                         <p className="font-semibold text-foreground">Daily Challenge Available</p>
                         <p className="text-sm text-muted-foreground mt-1">Algebra Advanced - 18h 42m remaining</p>
                       </div>
-                      <Button 
-                        size="sm" 
+                      <Button
+                        size="sm"
                         className="ml-auto flex-shrink-0"
                         onClick={() => setActivePage('learn')}
                       >
@@ -327,40 +327,40 @@ export function MainDashboard({ user, onLogout }: MainDashboardProps) {
             {/* Challenges Section */}
             <div>
               <h2 className="text-2xl font-bold text-foreground mb-4">Available Challenges</h2>
-              <ChallengeModes />
+              <ChallengeModes onStartChallenge={() => setActivePage('learn')} />
             </div>
 
             {/* Quick Actions */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <Button 
-                size="lg" 
+              <Button
+                size="lg"
                 className="h-20 flex-col"
                 onClick={() => setActivePage('learn')}
               >
                 <BookOpen className="w-5 h-5 mb-2" />
                 Start Learning
               </Button>
-              <Button 
-                size="lg" 
-                variant="outline" 
+              <Button
+                size="lg"
+                variant="outline"
                 className="h-20 flex-col bg-transparent"
                 onClick={() => setActivePage('learn')}
               >
                 <Zap className="w-5 h-5 mb-2" />
                 Daily Challenge
               </Button>
-              <Button 
-                size="lg" 
-                variant="outline" 
+              <Button
+                size="lg"
+                variant="outline"
                 className="h-20 flex-col bg-transparent"
                 onClick={() => setActivePage('analytics')}
               >
                 <TrendingUp className="w-5 h-5 mb-2" />
                 View Analytics
               </Button>
-              <Button 
-                size="lg" 
-                variant="outline" 
+              <Button
+                size="lg"
+                variant="outline"
                 className="h-20 flex-col bg-transparent"
                 onClick={() => setActivePage('tools')}
               >
@@ -374,11 +374,11 @@ export function MainDashboard({ user, onLogout }: MainDashboardProps) {
   }
 
   return (
-    <AppLayout 
-      activePage={activePage} 
-      userName={user?.name || 'Student'} 
-      userLevel="Intermediate" 
-      onNavigate={setActivePage}
+    <AppLayout
+      activePage={activePage}
+      userName={user?.name || 'Student'}
+      userLevel="Intermediate"
+      onNavigate={(page) => setActivePage(page as any)}
       onLogout={onLogout}
     >
       {renderPageContent()}

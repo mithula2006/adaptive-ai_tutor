@@ -18,9 +18,34 @@ interface StudyTool {
   actionLabel: string
 }
 
-export function StudyTools() {
+interface StudyToolsProps {
+  onNavigate?: (page: string) => void
+}
+
+export function StudyTools({ onNavigate }: StudyToolsProps) {
   const handleToolClick = (toolId: string) => {
     console.log(`Clicked tool: ${toolId}`)
+
+    // Simple routing logic based on tool ID
+    switch (toolId) {
+      case 'smart-notes':
+      case 'flashcards':
+      case 'study-groups':
+      case 'voice-learning':
+      case 'concept-map':
+        // These would ideally have their own pages, but for now route to content library
+        onNavigate?.('library')
+        break
+      case 'practice-exams':
+        onNavigate?.('learn')
+        break
+      case 'time-manager':
+      case 'performance-analytics':
+        onNavigate?.('analytics')
+        break
+      default:
+        onNavigate?.('dashboard')
+    }
   }
 
   const tools: StudyTool[] = [

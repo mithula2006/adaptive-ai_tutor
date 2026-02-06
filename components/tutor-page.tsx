@@ -149,7 +149,7 @@ export function TutorPage() {
           correct: simulatedCorrect,
           responseTime: simulatedResponseTime,
           timestamp: new Date(),
-          difficulty: state.currentQuestion.difficulty,
+          difficulty: (state.currentQuestion.difficulty.charAt(0).toUpperCase() + state.currentQuestion.difficulty.slice(1)) as 'Easy' | 'Medium' | 'Hard',
         })
       }
 
@@ -159,14 +159,14 @@ export function TutorPage() {
         const pipelineResult = await backendService.runFullPipeline({
           response_time_ms: Math.round(simulatedResponseTime),
           accuracy: simulatedCorrect ? 100 : 0,
-          hint_usage: 0,
+          hint_usage: state.showHint ? 1 : 0,  // Send actual hint usage
           skip_count: 0,
           attempt_count: 1,
           time_since_activity_ms: 0,
           question_id: state.currentQuestion?.id,
           user_id: currentUser?.id,
         })
-        
+
         setBackendResult(pipelineResult)
         console.log('[v0] Backend Pipeline Result:', pipelineResult)
       } catch (error) {
@@ -212,7 +212,7 @@ export function TutorPage() {
         }
       }, 2500)
     },
-    [state.currentQuestion, state.demoMode, currentDifficulty, sessionId, loadNextQuestion, agent, sessionManager],
+    [state.currentQuestion, state.demoMode, currentDifficulty, sessionId, loadNextQuestion, agent, sessionManager, state.showHint],
   )
 
   // Handle hint
@@ -223,14 +223,35 @@ export function TutorPage() {
       correct: false,
       attempts: 1,
       timestamp: Date.now(),
-    })
+    }, 1)
   }, [sessionId, sessionManager])
 
   // Handle skip
-  const handleSkip = useCallback(() => {
+  const handleSkip = useCallback(async () => {
     sessionManager.recordSkipped(sessionId)
-    loadNextQuestion()
-  }, [sessionId, sessionManager, loadNextQuestion])
+
+    // Call backend to report skip (This helps detect Bored/Frustrated)
+    setBackendLoading(true)
+    try {
+      const currentUser = authService.getCurrentUser()
+      const pipelineResult = await backendService.runFullPipeline({
+        response_time_ms: 3000, // Nominal time for skip
+        accuracy: 0,
+        hint_usage: state.showHint ? 1 : 0,
+        skip_count: 1, // Explicit skip
+        attempt_count: 1,
+        time_since_activity_ms: 0,
+        question_id: state.currentQuestion?.id,
+        user_id: currentUser?.id,
+      })
+      setBackendResult(pipelineResult)
+    } catch (e) {
+      console.error("Error reporting skip:", e)
+    } finally {
+      setBackendLoading(false)
+      loadNextQuestion()
+    }
+  }, [sessionId, sessionManager, loadNextQuestion, state.showHint, state.currentQuestion])
 
   // Handle demo mode change
   const handleDemoModeChange = (mode: DemoMode) => {
@@ -304,11 +325,11 @@ export function TutorPage() {
                   decision={backendResult.adaptive_decision}
                   loading={backendLoading}
                   interactionMetrics={{
-                    responseTime: backendResult.emotion_detection.model_info.response_time_ms || 0,
-                    accuracy: backendResult.emotion_detection.model_info.accuracy || 0,
-                    hintUsage: backendResult.emotion_detection.model_info.hint_usage || 0,
-                    skipCount: backendResult.emotion_detection.model_info.skip_count || 0,
-                    attemptCount: backendResult.emotion_detection.model_info.attempt_count || 0,
+                    responseTime: (backendResult.emotion_detection.model_info?.response_time_ms as number) || 0,
+                    accuracy: (backendResult.emotion_detection.model_info?.accuracy as number) || 0,
+                    hintUsage: (backendResult.emotion_detection.model_info?.hint_usage as number) || 0,
+                    skipCount: (backendResult.emotion_detection.model_info?.skip_count as number) || 0,
+                    attemptCount: (backendResult.emotion_detection.model_info?.attempt_count as number) || 0,
                   }}
                 />
               )}

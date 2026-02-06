@@ -28,7 +28,7 @@ export function QuestionDisplay({
   disabled,
 }: QuestionDisplayProps) {
   const [selectedOption, setSelectedOption] = useState<number | null>(null)
-  const [startTime] = useState(Date.now())
+  const [startTime, setStartTime] = useState(Date.now())
   const [answered, setAnswered] = useState(false)
 
   const difficultyColor = {
@@ -54,6 +54,7 @@ export function QuestionDisplay({
   useEffect(() => {
     setSelectedOption(null)
     setAnswered(false)
+    setStartTime(Date.now()) // Reset timer for new question
   }, [question.id])
 
   return (
@@ -78,15 +79,13 @@ export function QuestionDisplay({
               key={index}
               onClick={() => handleSelectOption(index)}
               disabled={answered || disabled}
-              className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
-                selectedOption === index
+              className={`w-full text-left p-4 rounded-lg border-2 transition-all ${selectedOption === index
                   ? 'border-primary bg-primary/10 text-foreground'
                   : 'border-border bg-background hover:border-primary hover:bg-primary/5'
-              } ${answered && index === question.correctAnswer ? 'border-green-500 bg-green-50' : ''} ${
-                answered && index === selectedOption && index !== question.correctAnswer
+                } ${answered && index === question.correctAnswer ? 'border-green-500 bg-green-50' : ''} ${answered && index === selectedOption && index !== question.correctAnswer
                   ? 'border-red-500 bg-red-50'
                   : ''
-              } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+                } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
             >
               <span className="font-semibold text-lg">{String.fromCharCode(65 + index)}.</span> {option}
             </button>
@@ -107,9 +106,8 @@ export function QuestionDisplay({
         {/* Explanation */}
         {showExplanation && answered && (
           <Card
-            className={`mb-4 ${
-              selectedOption === question.correctAnswer ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'
-            }`}
+            className={`mb-4 ${selectedOption === question.correctAnswer ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'
+              }`}
           >
             <CardContent className="pt-4">
               <p className="text-sm font-semibold mb-2">

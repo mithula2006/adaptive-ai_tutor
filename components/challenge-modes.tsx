@@ -20,10 +20,15 @@ interface ChallengeMode {
   bestScore?: number
 }
 
-export function ChallengeModes() {
+interface ChallengeModesProps {
+  onStartChallenge?: (challengeId: string) => void
+}
+
+export function ChallengeModes({ onStartChallenge }: ChallengeModesProps) {
   const handleChallengeClick = (challengeId: string, locked: boolean) => {
     if (!locked) {
       console.log(`Starting challenge: ${challengeId}`)
+      onStartChallenge?.(challengeId)
     }
   }
 
@@ -121,11 +126,10 @@ export function ChallengeModes() {
         {challenges.map((challenge) => (
           <Card
             key={challenge.id}
-            className={`relative overflow-hidden transition-all hover:shadow-lg ${
-              challenge.locked
+            className={`relative overflow-hidden transition-all hover:shadow-lg ${challenge.locked
                 ? 'bg-card/50 border-muted opacity-60 cursor-not-allowed'
                 : 'bg-gradient-to-br from-card to-card/50 border-border/50 hover:border-primary/50 cursor-pointer'
-            }`}
+              }`}
           >
             {/* Lock Badge */}
             {challenge.locked && (
@@ -227,7 +231,7 @@ export function ChallengeModes() {
             </div>
           </div>
 
-          <Button 
+          <Button
             className="w-full mt-6 bg-white text-primary hover:bg-white/90"
             onClick={() => handleChallengeClick('daily-challenge', false)}
           >

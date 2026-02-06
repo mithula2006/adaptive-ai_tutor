@@ -34,7 +34,11 @@ class AdaptiveRLDecisionMaker:
         
         # Initialize Q-table
         self.q_table = np.zeros((self.num_states, self.num_actions))
-        self._initialize_q_table()
+        self.q_table_file = "q_table.npy"
+        
+        # Try loading existing table, else initialize
+        if not self._load_q_table():
+            self._initialize_q_table()
         
         # Hyperparameters
         self.learning_rate = 0.1
@@ -78,6 +82,25 @@ class AdaptiveRLDecisionMaker:
                 self.q_table[state_idx, RLAction.NORMAL.value] = 0.8
             else:  # Beginner, Intermediate
                 self.q_table[state_idx, RLAction.INCREASE_DIFFICULTY.value] = 0.8
+    
+    def _save_q_table(self):
+        """Save Q-table to file"""
+        try:
+            np.save(self.q_table_file, self.q_table)
+        except Exception as e:
+            print(f"Error saving Q-table: {e}")
+
+    def _load_q_table(self) -> bool:
+        """Load Q-table from file if exists"""
+        try:
+            import os
+            if os.path.exists(self.q_table_file):
+                self.q_table = np.load(self.q_table_file)
+                print("Loaded persisted Q-table.")
+                return True
+        except Exception as e:
+            print(f"Error loading Q-table: {e}")
+        return False
 
     def decide_action(self, knowledge_level: str, emotion: str) -> Tuple[RLAction, Dict]:
         """Decide the best teaching action based on learner state"""
@@ -122,7 +145,9 @@ class AdaptiveRLDecisionMaker:
         max_next_q = np.max(self.q_table[next_state_idx])
         
         new_q = current_q + self.learning_rate * (reward + self.discount_factor * max_next_q - current_q)
+        new_q = current_q + self.learning_rate * (reward + self.discount_factor * max_next_q - current_q)
         self.q_table[state_idx, action_idx] = new_q
+        self._save_q_table()
 
     def calculate_reward(self, 
                         correct: bool, 
