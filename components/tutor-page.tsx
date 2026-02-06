@@ -14,6 +14,7 @@ import RLTutorAgent, { StudentState, Interaction, detectEmotion, assessKnowledge
 import TutoringSessionManager from '@/lib/session-manager'
 import { getRandomQuestion, suggestNextDifficulty } from '@/lib/question-bank'
 import { authService } from '@/lib/auth'
+import { backendService, type PipelineResult } from '@/lib/backend-service'
 import type { Question, DifficultyLevel } from '@/lib/question-bank'
 
 export type DemoMode = 'normal' | 'struggling' | 'bored'
@@ -54,6 +55,8 @@ export function TutorPage() {
   const [currentDifficulty, setCurrentDifficulty] = useState<DifficultyLevel>('easy')
   const [rewardHistory, setRewardHistory] = useState<number[]>([])
   const [performanceHistory, setPerformanceHistory] = useState<number[]>([])
+  const [backendLoading, setBackendLoading] = useState<boolean>(false)
+  const [backendResult, setBackendResult] = useState<PipelineResult | null>(null)
 
   // Initialize session
   useEffect(() => {
@@ -87,7 +90,7 @@ export function TutorPage() {
 
   // Handle answer submission
   const handleAnswer = useCallback(
-    (selectedIndex: number, responseTime: number) => {
+    async (selectedIndex: number, responseTime: number) => {
       if (!state.currentQuestion) return
 
       const correct = selectedIndex === state.currentQuestion.correctAnswer
@@ -147,6 +150,28 @@ export function TutorPage() {
           timestamp: new Date(),
           difficulty: state.currentQuestion.difficulty,
         })
+      }
+
+      // Call Module 2 & 3: Emotion Detection and Adaptive Decision via Python backend
+      setBackendLoading(true)
+      try {
+        const pipelineResult = await backendService.runFullPipeline({
+          response_time_ms: Math.round(simulatedResponseTime),
+          accuracy: simulatedCorrect ? 100 : 0,
+          hint_usage: 0,
+          skip_count: 0,
+          attempt_count: 1,
+          time_since_activity_ms: 0,
+          question_id: state.currentQuestion?.id,
+          user_id: currentUser?.id,
+        })
+        
+        setBackendResult(pipelineResult)
+        console.log('[v0] Backend Pipeline Result:', pipelineResult)
+      } catch (error) {
+        console.error('[v0] Error calling backend pipeline:', error)
+      } finally {
+        setBackendLoading(false)
       }
 
       // Update RL with reasoning
