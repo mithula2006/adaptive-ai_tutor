@@ -9,6 +9,7 @@ import { QuestionDisplay } from './question-display'
 import { RLDashboard } from './rl-dashboard'
 import { DemoModeSelector } from './demo-mode-selector'
 import { SessionSummary } from './session-summary'
+import { ModuleIntegrationPanel } from './module-integration-panel'
 
 import RLTutorAgent, { StudentState, Interaction, detectEmotion, assessKnowledgeLevel } from '@/lib/rl-engine'
 import TutoringSessionManager from '@/lib/session-manager'
@@ -293,6 +294,22 @@ export function TutorPage() {
                   showHint={state.showHint}
                   showExplanation={state.showExplanation}
                   disabled={state.loading}
+                />
+              )}
+
+              {/* Module Integration Panel - Shows real Module 2 & 3 results */}
+              {backendResult && (
+                <ModuleIntegrationPanel
+                  emotion={backendResult.emotion_detection}
+                  decision={backendResult.adaptive_decision}
+                  loading={backendLoading}
+                  interactionMetrics={{
+                    responseTime: backendResult.emotion_detection.model_info.response_time_ms || 0,
+                    accuracy: backendResult.emotion_detection.model_info.accuracy || 0,
+                    hintUsage: backendResult.emotion_detection.model_info.hint_usage || 0,
+                    skipCount: backendResult.emotion_detection.model_info.skip_count || 0,
+                    attemptCount: backendResult.emotion_detection.model_info.attempt_count || 0,
+                  }}
                 />
               )}
 
